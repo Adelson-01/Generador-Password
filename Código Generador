@@ -1,0 +1,332 @@
+/*
+   SECCION DE LIBRERIAS
+   En esta parte incluimos todas las herramientas que necesitamos para que el programa funcione.
+
+   iostream: Esta libreria nos permite comunicarnos con el usuario. Nos da las funciones cin
+   para recibir informacion del usuario y cout para mostrarle mensajes en la pantalla.
+
+   string: Nos permite trabajar con textos (cadenas de caracteres). La vamos a usar para guardar
+   y manipular la contrasena que generemos, ya que una contrasena es basicamente un texto.
+
+   cstdlib: Esta libreria tiene funciones matematicas especiales. La necesitamos porque nos da
+   acceso a rand() que genera numeros aleatorios y srand() que inicializa el generador de numeros
+   aleatorios. Estos numeros aleatorios son esenciales para hacer contrasenas impredecibles.
+
+   ctime: Nos da acceso a funciones relacionadas con el tiempo. La usamos especificamente para
+   obtener la hora actual con time(), lo cual nos ayuda a hacer que cada contrasena sea diferente
+   cada vez que corremos el programa.
+*/
+#include <iostream>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+/*
+   MODULO 3000: FUNCION PARA GENERAR LA CONTRASENA
+
+   Esta funcion es el corazon de nuestro programa. Aqui es donde ocurre toda la magia de
+   generar la contrasena de forma aleatoria. Decidimos usar una funcion void (que significa
+   "vacio") porque no necesitamos que nos devuelva un valor. En su lugar, la funcion modifica
+   directamente la variable 'password' que le pasamos. Esto lo hacemos usando el simbolo &
+   que se llama "pasar por referencia". Es como darle a la funcion la ubicacion exacta en
+   la memoria donde esta guardada nuestra variable, para que pueda cambiarla directamente.
+
+   Los parametros que recibe son:
+   - password: donde guardaremos la contrasena generada
+   - longitud: cuantos caracteres tendra la contrasena
+   - usarMayusculas, usarMinusculas, usarNumeros, usarSimbolos: que tipos de caracteres incluir
+*/
+void generarPassword(string& password, int longitud, bool usarMayusculas, bool usarMinusculas, bool usarNumeros, bool usarSimbolos)
+{
+    /*
+       PASO 1: PREPARAR LOS GRUPOS DE CARACTERES
+
+       Aqui creamos cuatro strings (textos) diferentes, cada uno conteniendo un tipo de caracter.
+       Organizamos los caracteres de esta manera porque hace mucho mas facil controlar que tipo
+       de caracteres queremos incluir en la contrasena. Es como tener cuatro cajas diferentes:
+       una con letras grandes, otra con letras pequenas, otra con numeros y otra con simbolos.
+       Luego solo tenemos que decidir de cuales cajas queremos tomar caracteres.
+    */
+    string mayusculas = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    string minusculas = "abcdefghijklmnopqrstuvwxyz";
+    string numeros = "0123456789";
+    string simbolos = "!@#$%^&*()-_=+[]{}|;:,.<>?";
+
+    /*
+       PASO 2: CREAR EL CONJUNTO DE CARACTERES DISPONIBLES
+
+       Comenzamos con un string vacio que llamamos 'caracteres'. Este string va a contener
+       todos los caracteres que podemos usar para generar la contrasena. Dependiendo de lo
+       que el usuario haya escogido, vamos a ir agregando los diferentes grupos de caracteres.
+    */
+    string caracteres = "";
+
+    /*
+       PASO 3: AGREGAR LOS CARACTERES SEGUN LAS PREFERENCIAS DEL USUARIO
+
+       Aqui revisamos cada una de las opciones que el usuario eligio. Si decidio incluir
+       mayusculas, agregamos todas las letras mayusculas al string 'caracteres'. Si quiere
+       minusculas, las agregamos tambien, y asi sucesivamente. El operador += es muy util
+       porque toma el texto que ya tenemos y le agrega mas texto al final. Es como pegar
+       varios strings juntos uno detras del otro.
+    */
+    if (usarMayusculas) caracteres += mayusculas;
+    if (usarMinusculas) caracteres += minusculas;
+    if (usarNumeros)    caracteres += numeros;
+    if (usarSimbolos)   caracteres += simbolos;
+
+    /*
+       PASO 4: INICIALIZAR LA CONTRASENA VACIA
+
+       Antes de empezar a generar la contrasena, nos aseguramos de que el string 'password'
+       este completamente vacio. Esto es importante por si esta funcion se llama multiples
+       veces, para garantizar que cada nueva contrasena empiece desde cero.
+    */
+    password = "";
+
+    /*
+       PASO 5: GENERAR LA CONTRASENA CARACTER POR CARACTER
+
+       Este es el loop mas importante del programa. Se va a repetir tantas veces como la
+       longitud que el usuario pidio. En cada repeticion, vamos a agregar un caracter aleatorio
+       a la contrasena. La variable 'i' simplemente cuenta cuantos caracteres hemos agregado.
+    */
+    for (int i = 0; i < longitud; i++)
+    {
+        /*
+           GENERAR UN INDICE ALEATORIO
+
+           Aqui es donde usamos la aleatoriedad. rand() genera un numero aleatorio muy grande.
+           El operador % (modulo) nos da el residuo de dividir ese numero entre el tamano de
+           nuestro string 'caracteres'. Esto garantiza que el numero que obtenemos siempre
+           este entre 0 y el tamano del string menos uno, que son exactamente las posiciones
+           validas de nuestro string. Es como sacar una bola de una bolsa numerada.
+        */
+        int indice = rand() % caracteres.length();
+
+        /*
+           AGREGAR EL CARACTER SELECCIONADO A LA CONTRASENA
+
+           Usamos el indice aleatorio que acabamos de generar para sacar un caracter especifico
+           del string 'caracteres', y lo agregamos al final de nuestra contrasena. Repetimos
+           este proceso hasta tener todos los caracteres que necesitamos.
+        */
+        password += caracteres[indice];
+    }
+}
+
+int main()
+{
+    /*
+       MODULO 0000: CONTROL - INICIALIZACION DEL PROGRAMA
+
+       Esta es la funcion principal del programa, donde todo comienza. Cuando ejecutamos el
+       programa, el sistema operativo automaticamente llama a esta funcion main(). Todo lo que
+       pongamos aqui se va a ejecutar en orden, de arriba hacia abajo.
+    */
+
+    /*
+       INICIALIZAR EL GENERADOR DE NUMEROS ALEATORIOS
+
+       Esta linea es extremadamente importante para que nuestro generador funcione bien.
+       srand() prepara el generador de numeros aleatorios de la computadora. Le pasamos
+       time(0) como "semilla", que es el numero de segundos que han pasado desde el 1 de
+       enero de 1970. Como este numero cambia cada segundo, cada vez que corremos el programa
+       obtenemos una semilla diferente, lo que significa que obtendremos numeros aleatorios
+       diferentes. Sin esta linea, rand() generaria siempre la misma secuencia de numeros y
+       todas nuestras contrasenas serian iguales cada vez que corremos el programa.
+    */
+    srand(time(0));
+
+    /*
+       VARIABLE DE CONTROL PARA REPETIR EL PROGRAMA
+
+       Declaramos una variable de tipo char (un solo caracter) que usaremos para preguntarle
+       al usuario si quiere generar otra contrasena. Guardara la respuesta del usuario ('s' o 'n').
+    */
+    char opcion;
+
+    /*
+       LOOP PRINCIPAL DEL PROGRAMA (DO-WHILE)
+
+       Usamos un loop do-while en lugar de un while normal porque queremos que el programa
+       se ejecute al menos una vez, sin importar nada. Con do-while, primero se ejecuta todo
+       el codigo dentro del loop, y al final se pregunta si queremos repetirlo. Esto es perfecto
+       para nuestro caso porque queremos que el usuario pueda generar al menos una contrasena,
+       y luego decidir si quiere generar mas.
+    */
+    do
+    {
+        /*
+           MODULO 1000: PANTALLA DE BIENVENIDA
+
+           Aqui mostramos el mensaje de bienvenida al usuario. Es importante dar una buena
+           primera impresion y explicar brevemente que hace el programa. Usamos lineas de
+           igual para hacer un borde decorativo que hace mas facil de leer el mensaje.
+        */
+        cout << "========================================" << endl;
+        cout << "   Generador de Contrasenas - Grupo 4   " << endl;
+        cout << "========================================" << endl;
+        cout << "Este programa genera contrasenas seguras" << endl;
+        cout << "de forma aleatoria segun tus preferencias." << endl;
+        cout << endl;
+
+        /*
+           MODULO 2000: MENU PARA CUSTOMIZAR LA CONTRASENA
+
+           En esta seccion le vamos a hacer varias preguntas al usuario para saber exactamente
+           como quiere su contrasena. Esto incluye la longitud y que tipos de caracteres incluir.
+        */
+
+        /*
+           MODULO 2100: SOLICITAR LA LONGITUD DE LA CONTRASENA
+
+           Primero declaramos una variable entera para guardar la longitud que el usuario desea.
+           Luego usamos otro loop do-while para validar la entrada. Este loop seguira pidiendo
+           un numero hasta que el usuario ingrese uno valido (entre 5 y 15). Establecimos estos
+           limites porque contrasenas muy cortas son inseguras y contrasenas muy largas pueden
+           ser dificiles de manejar.
+        */
+        int longitud;
+        do
+        {
+            cout << "Cuan largo quieres que sea? (5-15): ";
+            cin >> longitud;
+
+            /*
+               VALIDACION DE ENTRADA
+
+               Verificamos que el numero este dentro del rango permitido. Si no lo esta,
+               mostramos un mensaje de error y el loop se repite, pidiendo el numero otra vez.
+               El operador || significa "o", entonces la condicion se cumple si el numero es
+               menor que 5 O mayor que 15.
+            */
+            if (longitud < 5 || longitud > 15)
+                cout << "Por favor, ingresa un numero entre 5 y 15." << endl;
+        } while (longitud < 5 || longitud > 15);
+
+        /*
+           MODULOS 2200-2500: PREFERENCIAS DE TIPOS DE CARACTERES
+
+           Ahora le preguntaremos al usuario que tipos de caracteres quiere incluir en su
+           contrasena. Tenemos cuatro opciones: mayusculas, minusculas, numeros y simbolos.
+           Primero declaramos una variable 'resp' para guardar la respuesta del usuario (s o n).
+           Luego declaramos cuatro variables booleanas (true/false) que representan si cada
+           tipo de caracter sera incluido. Las iniciamos todas en false (no incluir) y las
+           cambiaremos a true segun lo que el usuario responda.
+        */
+        char resp;
+        bool mayusculas = false, minusculas = false, numeros = false, simbolos = false;
+
+        /*
+           MODULO 2200: PREGUNTAR POR MAYUSCULAS
+
+           Le preguntamos al usuario si quiere incluir letras mayusculas. Si responde 's' o 'S'
+           (aceptamos ambas para ser flexibles), cambiamos la variable mayusculas a true.
+        */
+        cout << "Incluir mayusculas? (s/n): ";
+        cin >> resp;
+        if (resp == 's' || resp == 'S') mayusculas = true;
+
+        /*
+           MODULO 2300: PREGUNTAR POR MINUSCULAS
+
+           Igual que con las mayusculas, preguntamos si el usuario quiere letras minusculas.
+        */
+        cout << "Incluir minusculas? (s/n): ";
+        cin >> resp;
+        if (resp == 's' || resp == 'S') minusculas = true;
+
+        /*
+           MODULO 2400: PREGUNTAR POR NUMEROS
+
+           Preguntamos si el usuario quiere incluir numeros del 0 al 9 en su contrasena.
+        */
+        cout << "Incluir numeros? (s/n): ";
+        cin >> resp;
+        if (resp == 's' || resp == 'S') numeros = true;
+
+        /*
+           MODULO 2500: PREGUNTAR POR SIMBOLOS
+
+           Finalmente, preguntamos si el usuario quiere incluir simbolos especiales como
+           !@#$%^&* que hacen las contrasenas mas fuertes.
+        */
+        cout << "Incluir simbolos? (s/n): ";
+        cin >> resp;
+        if (resp == 's' || resp == 'S') simbolos = true;
+
+        /*
+           VALIDACION DE SELECCION DE CARACTERES
+
+           Aqui verificamos que el usuario haya seleccionado al menos un tipo de caracter.
+           Si todas las variables booleanas son false (usando el operador ! que significa "no"),
+           entonces no habria caracteres disponibles para generar la contrasena. Esto causaria
+           un error en nuestra funcion generarPassword. Para evitarlo, si el usuario no
+           selecciono nada, activamos todas las opciones por defecto. Le avisamos con un
+           mensaje para que sepa que pasara.
+        */
+        if (!mayusculas && !minusculas && !numeros && !simbolos)
+        {
+            cout << "Debes seleccionar al menos un tipo de caracter. Se usaran todos por defecto." << endl;
+            mayusculas = minusculas = numeros = simbolos = true;
+        }
+
+        /*
+           MODULO 3000: GENERAR LA CONTRASENA
+
+           Una vez que tenemos todas las preferencias del usuario, es momento de generar la
+           contrasena. Primero declaramos un string vacio donde se guardara la contrasena.
+           Luego llamamos a nuestra funcion generarPassword, pasandole todas las preferencias
+           que recolectamos. Nota como pasamos 'password' sin el &, pero la funcion lo recibe
+           con &. Esto es "pasar por referencia", lo que significa que la funcion podra modificar
+           directamente nuestra variable password.
+        */
+        string password;
+        generarPassword(password, longitud, mayusculas, minusculas, numeros, simbolos);
+
+        /*
+           MODULO 4000: MOSTRAR LA CONTRASENA GENERADA
+
+           Ahora que tenemos la contrasena generada en la variable 'password', la mostramos
+           al usuario de forma clara y vistosa. Usamos lineas decorativas para que sea facil
+           de ver y copiar la contrasena.
+        */
+        cout << endl;
+        cout << "========================================" << endl;
+        cout << "Tu contrasena generada es: " << password << endl;
+        cout << "========================================" << endl;
+
+        /*
+           MODULO 5000: PREGUNTAR SI GENERAR OTRA CONTRASENA
+
+           Despues de mostrar la contrasena, le preguntamos al usuario si quiere generar otra.
+           Guardamos su respuesta en la variable 'opcion'. Esta respuesta sera evaluada en la
+           condicion del while al final del loop. Si el usuario responde 's' o 'S', todo el
+           loop se repetira desde el principio, permitiendo generar otra contrasena.
+        */
+        cout << endl;
+        cout << "Deseas generar otra contrasena? (s/n): ";
+        cin >> opcion;
+        cout << endl;
+
+    } while (opcion == 's' || opcion == 'S');
+
+    /*
+       MENSAJE DE DESPEDIDA
+
+       Cuando el usuario decide no generar mas contrasenas (responde 'n'), salimos del loop
+       y llegamos aqui. Mostramos un mensaje de despedida amigable antes de terminar el programa.
+    */
+    cout << "Gracias por usar el generador. Hasta luego!" << endl;
+
+    /*
+       RETORNAR 0 PARA INDICAR EJECUCION EXITOSA
+
+       Por convencion, retornamos 0 desde la funcion main para indicarle al sistema operativo
+       que el programa termino correctamente sin errores. Cualquier otro numero indicaria
+       algun tipo de error.
+    */
+    return 0;
+}
